@@ -657,7 +657,7 @@
 
         const last = [...rickyHistory].reverse().find(x => x.sender === 'ricky');
 
-        if (last) speakText(last.en, 'en-IN');
+        if (last) rickySpeak(last);
 
       });
 
@@ -2647,6 +2647,71 @@
 
       try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = lang || 'en-IN'; u.rate = state.voiceRate; window.speechSynthesis.speak(u); } catch (e) {}
 
+    }
+
+    // ===== Ricky's natural voice (browser TTS, tuned to sound less robotic) =====
+    const RICKY_VOICE = { cache: {}, ready: false };
+    function rickyLoadVoices() { try { RICKY_VOICE.list = window.speechSynthesis.getVoices() || []; RICKY_VOICE.cache = {}; } catch (e) { RICKY_VOICE.list = []; } }
+    if ('speechSynthesis' in window) { rickyLoadVoices(); window.speechSynthesis.addEventListener && window.speechSynthesis.addEventListener('voiceschanged', rickyLoadVoices); }
+    function rickyPickVoice(lang) {
+      if (RICKY_VOICE.cache[lang]) return RICKY_VOICE.cache[lang];
+      const list = (RICKY_VOICE.list || []).filter(v => v.lang && v.lang.toLowerCase().replace('_', '-').startsWith(lang.split('-')[0].toLowerCase()));
+      if (!list.length) return null;
+      const score = v => {
+        const n = (v.name + ' ' + v.voiceURI).toLowerCase(); let s = 0;
+        if (/natural|neural|online|premium|enhanced|wavenet/.test(n)) s += 50;
+        if (/google/.test(n)) s += 25;
+        if (/neerja|heera|swara|veena|aditi|raveena|samantha|karen|moira|tessa|zira|jenny|aria|ava|serena|kalpana|hemant/.test(n)) s += 15;
+        if (/female|woman/.test(n)) s += 5;
+        if (v.lang.toLowerCase().replace('_', '-') === lang.toLowerCase()) s += 20;
+        if (/espeak|compact|robot/.test(n)) s -= 40;
+        if (v.localService === false) s += 5;
+        return s;
+      };
+      const best = list.slice().sort((a, b) => score(b) - score(a))[0];
+      RICKY_VOICE.cache[lang] = best; return best;
+    }
+    function rickyCleanText(t) {
+      return String(t || '')
+        .replace(/https?:\S+/g, ' ')
+        .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, ' ')
+        .replace(/[*_#`>~|]+/g, ' ')
+        .replace(/₹\s?([\d,.]+)\s?(L|Lakh|Lakhs)\b/gi, '$1 lakh rupees')
+        .replace(/₹\s?([\d,.]+)\s?(Cr|Crore|Crores)\b/gi, '$1 crore rupees')
+        .replace(/₹\s?([\d,.]+)/g, '$1 rupees')
+        .replace(/F&O/g, 'F and O').replace(/&/g, ' and ')
+        .replace(/(\d+(?:\.\d+)?)\s?%/g, '$1 percent')
+        .replace(/\bSIP\b/g, 'S I P').replace(/\bIRR\b/g, 'I R R').replace(/\bAI\b/g, 'A I').replace(/\bETF\b/g, 'E T F')
+        .replace(/\s*[—–]\s*/g, ', ').replace(/\s+/g, ' ').trim();
+    }
+    function rickySpeakChunks(text, lang, opts) {
+      const voice = rickyPickVoice(lang);
+      const parts = (text.match(/[^.!?।\n]+[.!?।]*/g) || [text]).map(s => s.trim()).filter(Boolean);
+      const chunks = []; let cur = '';
+      parts.forEach(s => { if ((cur + ' ' + s).length > 160 && cur) { chunks.push(cur); cur = s; } else { cur = (cur ? cur + ' ' : '') + s; } });
+      if (cur) chunks.push(cur);
+      chunks.forEach((c, i) => {
+        const u = new SpeechSynthesisUtterance(c);
+        u.lang = voice ? voice.lang : lang; if (voice) u.voice = voice;
+        const q = /\?\s*$/.test(c), ex = /!\s*$/.test(c);
+        u.rate = Math.max(0.8, Math.min(1.05, opts.rate * (1 + (Math.random() - 0.5) * 0.06)));
+        u.pitch = Math.max(0.9, Math.min(1.3, opts.pitch + (q ? 0.08 : ex ? 0.05 : 0) + (Math.random() - 0.5) * 0.06));
+        u.volume = 1;
+        if (opts.onend && i === chunks.length - 1) u.onend = opts.onend;
+        window.speechSynthesis.speak(u);
+      });
+    }
+    function rickySpeak(msg) {
+      if (!('speechSynthesis' in window)) { showToast('Audio not supported.'); return; }
+      try {
+        window.speechSynthesis.cancel(); rickyLoadVoices();
+        const rate = (state.voiceRate && state.voiceRate >= 1) ? 1.0 : 0.93;
+        const en = rickyCleanText(msg.en);
+        const gu = rickyCleanText(msg.guj);
+        const hasGu = gu && rickyPickVoice('gu-IN');
+        if (en) rickySpeakChunks(en, 'en-IN', { rate: rate, pitch: 1.08 });
+        if (hasGu) rickySpeakChunks(gu, 'gu-IN', { rate: rate, pitch: 1.05 });
+      } catch (e) {}
     }
 
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
