@@ -34,6 +34,9 @@ video{width:100%;max-height:260px;background:#000;border-radius:10px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid var(--bd);text-align:left}
 .up{color:var(--ok)}.dn{color:var(--bad)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;max-width:90%;display:none;z-index:9}
+
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -53,13 +56,13 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;borde
 
 <section id="t_studio" hidden><div class="card"><b>🎥 15-Second Practice Video</b><video id="vid" playsinline></video><div class="row" style="margin-top:8px"><button class="ghost" id="cam">📷 Camera</button><button id="rec">⏺ Record 15s</button><button class="ghost" id="stp">⏹ Stop</button></div><p class="note">Video stays on your device. If the camera is blocked, open this page on your own site and allow access.</p></div>
 <div class="card"><b>🖼️ Thumbnail Maker</b><div class="fg"><input id="tt" value="Use AI to Save 2 Hours a Day" aria-label="Title"><select id="tth" aria-label="Theme"><option value="0">Emerald &amp; Gold</option><option value="1">Crimson &amp; Yellow</option><option value="2">Indigo &amp; Cyan</option><option value="3">Terracotta</option></select><select id="tsz" aria-label="Size"><option value="640x360">YouTube 16:9</option><option value="360x640">Reel 9:16</option></select></div>
-<canvas id="tc" width="640" height="360"></canvas><div class="row" style="margin-top:8px"><button id="tr">Render</button><a id="dl" download="thumbnail.png" style="align-self:center">⬇ Download PNG</a></div><p class="note">If the download link does nothing here, long-press or right-click the image to save it, or use the page on your own hosting.</p></div></section>
+<canvas id="tc" role="img" aria-label="Thumbnail preview" width="640" height="360"></canvas><div class="row" style="margin-top:8px"><button id="tr">Render</button><a id="dl" download="thumbnail.png" style="align-self:center">⬇ Download PNG</a></div><p class="note">If the download link does nothing here, long-press or right-click the image to save it, or use the page on your own hosting.</p></div></section>
 
 <section id="t_mind" hidden><div class="card"><b>🧠 Read Between the Lines</b> <span class="pill" id="ms"></span><p class="note">Strategy, scam-spotting and high-EQ family responses.</p><p id="mq" style="font-weight:700"></p><div id="mo"></div></div></section>
 
 <section id="t_ment" hidden><div class="card"><b>🌿 Shahebaz AI Mentor</b><div class="row" style="margin:6px 0"><button class="ghost" data-q="How do I earn 1 lakh a month?">💰 Income plan</button><button class="ghost" data-q="How do I speak English confidently?">🎤 Speak confidently</button><button class="ghost" data-q="Plan wealth for my daughters">📈 Family wealth</button><button class="ghost" data-q="Should I trade F&O?">⚡ F&amp;O?</button></div>
 <div class="chat" id="chat" aria-live="polite"></div><div class="row"><input id="ai" placeholder="Ask anything…" aria-label="Message"><button id="as">Send</button></div>
-<div class="row" style="margin-top:8px"><input id="nk" type="password" placeholder="Optional Gemini key (Live AI)" aria-label="Gemini key"><button class="ghost" id="nks">Save key</button></div><p class="note">Offline mentor works with no key. Live AI works when this page is hosted on your own site; the key stays in this browser only. Educational, not investment advice.</p></div></section>
+<div class="row" style="margin-top:8px"><input id="npx" placeholder="Backend proxy URL (recommended for public sites)" aria-label="Backend proxy URL"><input id="nk" type="password" placeholder="Or a Gemini key (private device only)" aria-label="Gemini key"><button class="ghost" id="nks">Save</button></div><p class="note"><b>Security:</b> a key saved here sits in plain text in this browser. Anyone with the device, or any script on the page, can read it, so it is not a secret. For a public app, send requests to your own backend (a proxy) that holds the key and returns {"text": "..."}. The offline mentor works with no setup. Educational, not investment advice.</p></div></section>
 
 <section id="t_well" hidden>
 <div class="card"><b>👑 Family Legacy Architect</b><div class="fg" id="wf"></div><p>Corpus needed: <span class="big" id="wc"></span></p><p>Required monthly SIP: <span class="big" id="ws"></span></p><p class="note">Lifestyle corpus assumes an 8% sustainable withdrawal. Monthly compounding at the annual rate ÷ 12.</p></div>
@@ -67,39 +70,63 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;borde
 <div class="card"><b>🏛️ Intrinsic Value &amp; Margin of Safety</b><div class="fg" id="df"></div><p>Fair value today: <span class="big" id="dv"></span> · Safe buy price: <b id="db"></b></p><p id="dn"></p><p class="note">A simple 10-year model. Real analysis needs the 3 statements and judgement.</p></div></section>
 
 <section id="t_trade" hidden><div class="card"><b>📊 Paper Trading Arena</b> <span class="pill">Virtual ₹1,00,000</span>
-<canvas id="pc" width="640" height="220"></canvas>
+<canvas id="pc" role="img" aria-label="Simulated price chart" width="640" height="220"></canvas>
 <div class="fg"><div>LTP <b id="ltp"></b></div><div>Position <b id="pp"></b></div><div>Unrealised <b id="pu"></b></div><div>Realised <b id="pr"></b></div><div>Win rate <b id="pw"></b></div></div>
 <div class="fg"><label>Qty<input type="number" id="qty" value="10" min="1"></label><label>Stop-loss %<input type="number" id="sl" value="1.5" step="0.1"></label><label>Target %<input type="number" id="tg" value="3" step="0.1"></label></div>
 <div class="row"><button id="tgo">▶ Start / Pause ticks</button><button id="by">▲ Buy</button><button id="sy" style="background:var(--bad)">▼ Sell</button><button class="ghost" id="sq">Square off</button><button class="ghost" id="trs">Reset</button></div><p class="note">Practise a 1:2 risk-to-reward plan. Simulated random prices, not real market data.</p><h4 style="margin:12px 0 4px">📏 Position-size calculator</h4><div class="fg" id="psf"></div><p>Quantity to buy: <span class="big" id="psq"></span> · Risk if stopped out: <b id="psr"></b></p><h4 style="margin:12px 0 4px">📒 Trade journal</h4><div id="jrn" class="note">No closed trades yet.</div></div></section>
 
 <section id="t_fo" hidden><div class="card"><b>⚡ NIFTY Options Payoff &amp; Theta</b><p class="note">⚠️ Educational. Most retail F&amp;O traders lose money; learn the risk first.</p>
 <div class="fg"><label>Strategy<select id="fs"><option value="c">Buy Call</option><option value="p">Buy Put</option><option value="b">Bull Call Spread (+200 strike)</option><option value="s">Long Straddle</option></select></label><label>Strike<input type="number" id="fk" value="24000"></label><label>Premium paid (₹)<input type="number" id="fp" value="180"></label><label>Lots<input type="number" id="fl" value="1" min="1"></label><label>Lot size (check NSE for current)<input type="number" id="fz" value="75"></label><label>Days passed (theta)<input type="range" id="fd" min="0" max="30" value="0"></label></div>
-<canvas id="fc" width="640" height="240"></canvas><div class="fg"><div>Capital at risk <b id="fr"></b></div><div>Max loss <b id="fm"></b></div><div>Max profit <b id="fx"></b></div><div>Breakeven <b id="fb"></b></div></div><p id="ft"></p></div></section>
+<canvas id="fc" role="img" aria-label="Options payoff chart" width="640" height="240"></canvas><div class="fg"><div>Capital at risk <b id="fr"></b></div><div>Max loss <b id="fm"></b></div><div>Max profit <b id="fx"></b></div><div>Breakeven <b id="fb"></b></div></div><p id="ft"></p></div></section>
 
 <section id="t_crash" hidden><div class="card"><b>💼 ₹5,00,000 Crash &amp; Dividend Sim</b> <span class="pill" id="cq_n"></span><div id="ct"></div><p>Cash <b id="cc"></b> · Stocks <b id="cv"></b> · Dividends <b id="cd"></b> · Net worth <span class="big" id="cn"></span> · Stocks held <b id="cx"></b></p><div class="row"><button id="cq">⏩ Next quarter</button><button class="ghost" id="crs">↺ Reset</button></div><p id="cl"></p></div></section>
 
 <section id="t_cat" hidden><div class="card"><b>🎓 Learning Paths &amp; Courses</b><p class="note">Tick each course or field once you have completed or explored it (+10 XP).</p><div id="cat"></div></div><div class="card"><b>🧪 Course Check</b> <span class="pill" id="ccs"></span><p id="ccq" style="font-weight:700"></p><div id="cco"></div></div></section>
 
-<section id="t_set" hidden><div class="card"><b>⚙️ Settings</b><div class="fg"><input id="sn" placeholder="Your name" aria-label="Name"><label>Voice speed<input type="range" id="sr2" min="0.6" max="1.2" step="0.05"></label></div><p class="note" id="vi"></p><div class="row"><button class="ghost" id="t0">🔊 Test EN</button><button class="ghost" id="t1">🔊 Test हिन्दी</button><button class="ghost" id="t2">🔊 Test ગુજરાતી</button></div><div class="row" style="margin-top:8px"><button id="ss">Save</button><button class="ghost" id="rs">Reset all</button></div></div></section>
+<section id="t_set" hidden><div class="card"><b>⚙️ Settings</b><div class="fg"><input id="sn" placeholder="Your name" aria-label="Name"><label>Voice speed<input type="range" id="sr2" min="0.6" max="1.2" step="0.05"></label></div><p class="note" id="vi"></p><div id="vpick"></div><div class="row"><button class="ghost" id="t0">🔊 Test EN</button><button class="ghost" id="t1">🔊 Test हिन्दी</button><button class="ghost" id="t2">🔊 Test ગુજરાતી</button></div><div class="row" style="margin-top:8px"><button id="ss">Save</button><button class="ghost" id="rs">Reset all</button></div></div></section>
 </main>
 <div id="toast" role="status"></div>
 <script>
 const $=id=>document.getElementById(id);
 const K="shahebaz-v2";let S={name:"",xp:0,m:{},boss:{},days:[],mute:false,rate:.9,chat:[],key:"",ms:0,theme:""};
+const DEF=JSON.parse(JSON.stringify(S));
 try{const r=localStorage.getItem(K);if(r)S={...S,...JSON.parse(r)}}catch(e){}
+function migrate(o){for(const k in DEF){const t=typeof DEF[k],a=Array.isArray(DEF[k]);if(o[k]===undefined||o[k]===null||typeof o[k]!==t||Array.isArray(o[k])!==a)o[k]=JSON.parse(JSON.stringify(DEF[k]))}o.v=2;return o}
+S=migrate(S);
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const inr=n=>(n<0?"-":"")+"₹"+Math.round(Math.abs(n)).toLocaleString("en-IN");
 const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",3500)}
 // ---- Voice ----
 const TT="speechSynthesis" in window;let vs=[];
-function lv(){if(TT){vs=speechSynthesis.getVoices();vinfo()}}
+const VPREF=/natural|neural|online|enhanced|premium|google|siri|wavenet/i,VBAD=/compact|espeak/i;
+const VLANGS=[["en-IN","Indian English voice"],["hi-IN","Hindi voice"],["gu-IN","Gujarati voice"]];
+function lv(){if(TT){vs=speechSynthesis.getVoices();vinfo();fillVoices()}}
 if(TT){lv();speechSynthesis.addEventListener("voiceschanged",lv);setTimeout(lv,600);setTimeout(lv,1800)}
-function pk(l){const p=l.split("-")[0];return vs.find(v=>v.lang.replace("_","-")===l)||vs.find(v=>v.lang.toLowerCase().startsWith(p))}
+function vnorm(l){return l.replace("_","-").toLowerCase()}
+function vcands(l){const n=vnorm(l),p=n.split("-")[0];let c=vs.filter(v=>vnorm(v.lang)===n);
+ if(!c.length&&p==="en"){c=vs.filter(v=>vnorm(v.lang)==="en-gb");if(!c.length)c=vs.filter(v=>vnorm(v.lang).startsWith("en"))}
+ else if(!c.length)c=vs.filter(v=>vnorm(v.lang).startsWith(p));
+ const sc=v=>(VPREF.test(v.name)&&!VBAD.test(v.name)?1:0);return c.slice().sort((a,b)=>sc(b)-sc(a))}
+function vhas(l){const n=vnorm(l);return vs.some(v=>vnorm(v.lang)===n)}
+let _vw=0;
+function pk(l){const sv=S.voices&&S.voices[l];if(sv){const f=vs.find(v=>v.name===sv);if(f)return f}
+ if(l==="en-IN"&&vs.length&&!vhas("en-IN")&&!_vw){_vw=1;toast("No Indian English voice found, using the closest English one. Install English (India) in your phone’s Settings → Text-to-speech for the Indian accent.")}
+ return vcands(l)[0]}
+function vinfo(){const e=document.getElementById("vi");if(!e)return;if(!TT){e.textContent="This browser has no speech support. Text still works.";return}
+ e.textContent="Voices on this device: "+VLANGS.map(([l,n])=>n.replace(" voice","")+" "+(vhas(l)?"✅":(l==="en-IN"?"⚠️ using closest English":"❌ not installed"))).join(" · ")+". Pick the most natural one below, or install more in Settings → Text-to-speech."}
+function fillVoices(){const b=document.getElementById("vpick");if(!b||!TT)return;b.innerHTML="";
+ VLANGS.forEach(([l,lab])=>{const w=document.createElement("label");w.style.cssText="display:block;margin:6px 0;font-size:14px";w.textContent=lab;const s=document.createElement("select");s.style.cssText="width:100%;margin-top:2px";
+  const o0=document.createElement("option");o0.value="";o0.textContent="Auto (best natural voice available)";s.appendChild(o0);
+  vcands(l).forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name+" ("+v.lang+")";s.appendChild(o)});
+  s.value=(S.voices&&S.voices[l])||"";if(s.value!==((S.voices&&S.voices[l])||""))s.value="";
+  s.onchange=()=>{S.voices=S.voices||{};if(s.value)S.voices[l]=s.value;else delete S.voices[l];save();vsample(l)};
+  w.appendChild(s);b.appendChild(w)})}
+const VSAMP={"en-IN":"Hello! This is your Indian English voice.","hi-IN":"नमस्ते! मैं आपकी हिन्दी आवाज़ हूँ।","gu-IN":"નમસ્તે! હું તમારો ગુજરાતી અવાજ છું."};
+function vsample(l){const t=VSAMP[l];say(t,l)}
 function say(t,l){l=l||"en-IN";if(S.mute)return toast("Voice is OFF (tap 🔇 to turn on)");if(!TT)return toast("This browser has no speech");const v=pk(l);if(!v&&!l.startsWith("en"))return toast("No "+l+" voice on this device. Install one in text-to-speech settings.");speechSynthesis.cancel();
  setTimeout(()=>{try{speechSynthesis.resume()}catch(e){}(t.match(/[^.!?।]+[.!?।]?/g)||[t]).forEach(s=>{const u=new SpeechSynthesisUtterance(s.trim());u.lang=l;if(v)u.voice=v;u.rate=S.rate;speechSynthesis.speak(u)})},90)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&TT)try{speechSynthesis.resume()}catch(e){}});
-function vinfo(){const e=$("vi");if(e)e.textContent="Voices on this device: English "+(pk("en-IN")?"✅":"❌")+"  हिन्दी "+(pk("hi-IN")?"✅":"❌")+"  ગુજરાતી "+(pk("gu-IN")?"✅":"❌")}
 // ---- Form helper ----
 function fl(box,arr,cb){const b=$(box);arr.forEach(([id,lab,val])=>{const l=document.createElement("label");l.textContent=lab;const i=document.createElement("input");i.type="number";i.id=id;i.value=val;i.step="any";i.oninput=cb;l.appendChild(i);b.appendChild(l)})}
 const v=id=>+$(id).value||0;
@@ -155,7 +182,7 @@ $("rec").onclick=()=>{if(!stream)return toast("Start the camera first");chunks=[
  mr.onstop=()=>{const x=$("vid");x.srcObject=null;x.src=URL.createObjectURL(new Blob(chunks,{type:"video/webm"}));x.muted=false;x.controls=true;x.play()};mr.start();setTimeout(()=>{if(mr&&mr.state==="recording")mr.stop()},15000);toast("Recording 15 seconds…")};
 $("stp").onclick=()=>{if(mr&&mr.state==="recording")mr.stop()};
 const TH=[["#0f766e","#f59e0b"],["#b91c1c","#facc15"],["#312e81","#06b6d4"],["#c2410c","#fde68a"]];
-function thumb(){const [w,h]=$("tsz").value.split("x").map(Number),c=$("tc");c.width=w;c.height=h;const x=c.getContext("2d"),t=TH[+$("tth").value],g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,t[0]);g.addColorStop(1,t[1]);x.fillStyle=g;x.fillRect(0,0,w,h);
+function thumb(){$("tc").setAttribute("aria-label","Thumbnail preview with the text: "+$("tt").value);const [w,h]=$("tsz").value.split("x").map(Number),c=$("tc");c.width=w;c.height=h;const x=c.getContext("2d"),t=TH[+$("tth").value],g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,t[0]);g.addColorStop(1,t[1]);x.fillStyle=g;x.fillRect(0,0,w,h);
  x.fillStyle="#fff";x.strokeStyle="rgba(0,0,0,.6)";x.lineWidth=8;x.textAlign="center";x.font=`800 ${Math.round(w/11)}px system-ui,sans-serif`;
  const words=$("tt").value.split(" "),lines=[];let cur="";words.forEach(wd=>{if((cur+" "+wd).length>16&&cur){lines.push(cur);cur=wd}else cur=cur?cur+" "+wd:wd});lines.push(cur);
  const lh=Math.round(w/9);lines.forEach((l,i)=>{const y=h/2-(lines.length-1)*lh/2+i*lh;x.strokeText(l,w/2,y);x.fillText(l,w/2,y)});try{$("dl").href=c.toDataURL("image/png")}catch(e){}}
@@ -175,10 +202,10 @@ function bubble(r,t){const d=document.createElement("div");d.className="m "+r;d.
 function add(r,t){S.chat.push([r,t]);S.chat=S.chat.slice(-20);bubble(r,t);save()}
 const KB=[[/earn|income|lakh|freelanc/i,"Income plan: pick one service (for example AI-assisted reels scripts), list 10 local businesses, send 3 personalised pitches a day, and sell the same result 3 times before adding anything new. Use the Income tab to test numbers. These are goals, not guarantees."],[/english|speak|hindi|confiden/i,"Speaking plan: use the Voice tab daily. Listen to the line, say it, aim for 70%+, then record a 15-second take with the teleprompter. Small daily reps beat long weekly sessions."],[/daughter|wealth|sip|family|corpus/i,"Family wealth: set each goal with a date, put the monthly SIP in the Wealth tab, step it up yearly, prefer low-cost index or direct plans, and keep an emergency fund first. Check current tax rules with a CA."],[/f&o|option|trade|intraday/i,"On F&O: most retail traders lose money, mainly from leverage and time decay. If you try, use the Trade and F&O sims first, risk a tiny amount, and always have a stop-loss. Long-term investing is the safer base."],[/buffett|value|intrinsic/i,"Value investing: buy good businesses with durable advantages at a price below your estimate of their value, then wait. Try the Intrinsic Value tool and read the 3 statements."]];
 function offline(t){const k=KB.find(x=>x[0].test(t));return k?k[1]:"I can help with: an income plan, confident speaking, family wealth planning, F&O risk, and value investing. Ask about one of these."}
-async function live(t){const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(S.key)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:"You are a supportive mentor for AI skills, communication and personal finance in India. Educational only, not investment advice. Warn about F&O risk. Keep answers under 130 words."}]},contents:[{role:"user",parts:[{text:t}]}]})});if(!r.ok)throw new Error(r.status);const j=await r.json();return j.candidates[0].content.parts[0].text}
-async function send(t){t=(t||$("ai").value).trim();if(!t)return;$("ai").value="";add("u",t);let a;if(S.key){try{a=await live(t)}catch(e){toast("Live AI isn’t available here, using offline mentor")}}if(!a)a=offline(t);add("n",a);say(a)}
+async function live(t){if(S.proxy){const r0=await fetch(S.proxy,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({system:LIVESYS,prompt:t})});if(!r0.ok)throw new Error(r0.status);return (await r0.json()).text}const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(S.key)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({systemInstruction:{parts:[{text:"You are a supportive mentor for AI skills, communication and personal finance in India. Educational only, not investment advice. Warn about F&O risk. Keep answers under 130 words."}]},contents:[{role:"user",parts:[{text:t}]}]})});if(!r.ok)throw new Error(r.status);const j=await r.json();return j.candidates[0].content.parts[0].text}
+async function send(t){t=(t||$("ai").value).trim();if(!t)return;$("ai").value="";add("u",t);let a;if(S.key||S.proxy){try{a=await live(t)}catch(e){toast("Live AI isn’t available here, using offline mentor")}}if(!a)a=offline(t);add("n",a);say(a)}
 $("as").onclick=()=>send();$("ai").onkeydown=e=>{if(e.key==="Enter")send()};document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>send(b.dataset.q));
-$("nks").onclick=()=>{S.key=$("nk").value.trim();$("nk").value="";save();toast(S.key?"Key saved on this device":"Key removed")};
+$("nks").onclick=()=>{const k=$("nk").value.trim(),u=$("npx").value.trim();if(!k&&!u){S.key="";S.proxy="";save();toast("Live AI settings cleared");return}if(k)S.key=k;if(u)S.proxy=u;$("nk").value="";save();toast(S.proxy?"Using your backend proxy":"Key saved in this browser only. This is not secure.")};
 // ---- Wealth ----
 fl("wf",[["w1","Daughters / goals",3],["w2","Higher studies each (₹ lakh)",40],["w3","Wedding each (₹ lakh)",35],["w4","Lifestyle (₹ / month)",150000],["w5","Years",15],["w6","CAGR %",14]],calcW);
 function calcW(){const n=v("w1"),i=v("w6")/1200,N=v("w5")*12,corpus=n*(v("w2")+v("w3"))*1e5+v("w4")*12/0.08,f=i?((1+i)**N-1)/i*(1+i):N;$("wc").textContent=inr(corpus);$("ws").textContent=inr(f?corpus/f:0)}
@@ -192,8 +219,8 @@ let px=1000,hist=[1000],pos=0,entry=0,qty=0,real=0,wins=0,trades=0,tm=null;
 function tick(){px=Math.max(50,px*(1+(Math.random()-.5)*.012));hist.push(px);if(hist.length>80)hist.shift();if(pos){const ch=(px-entry)/entry*pos*100;if(ch<=-v("sl"))clos("Stop-loss hit");else if(ch>=v("tg"))clos("Target hit")}drawT();updT()}
 function go(d){if(pos)return toast("Square off first");pos=d;entry=px;qty=v("qty")||1;toast((d>0?"Bought ":"Sold ")+qty+" @ "+px.toFixed(1));updT()}
 function clos(m){if(!pos)return;const p=(px-entry)*pos*qty;real+=p;trades++;if(p>0)wins++;toast(m+": "+inr(p));J.unshift(`${pos>0?"LONG":"SHORT"} ${qty} @ ${entry.toFixed(1)} → ${px.toFixed(1)} = ${inr(p)} (${m})`);J=J.slice(0,8);renderJ();pos=0;updT()}
-function updT(){const u=pos?(px-entry)*pos*qty:0;$("ltp").textContent="₹"+px.toFixed(1);$("pp").textContent=pos?(pos>0?"LONG ":"SHORT ")+qty:"FLAT";$("pu").textContent=inr(u);$("pu").className=u>=0?"up":"dn";$("pr").textContent=inr(real);$("pw").textContent=trades?Math.round(wins/trades*100)+"%":"0%"}
-function drawT(){const c=$("pc"),x=c.getContext("2d"),w=c.width,h=c.height;x.clearRect(0,0,w,h);const mn=Math.min(...hist),mx=Math.max(...hist,mn+1);x.strokeStyle=getComputedStyle(document.body).color;x.lineWidth=2;x.beginPath();hist.forEach((p,i)=>{const X=i/79*w,Y=h-8-(p-mn)/(mx-mn)*(h-16);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()}
+function updT(){try{$("pc").setAttribute("aria-label","Simulated price chart. Last price "+px.toFixed(1)+" rupees; "+(pos?(pos>0?"long":"short")+" position open":"no open position"))}catch(e){}const u=pos?(px-entry)*pos*qty:0;$("ltp").textContent="₹"+px.toFixed(1);$("pp").textContent=pos?(pos>0?"LONG ":"SHORT ")+qty:"FLAT";$("pu").textContent=inr(u);$("pu").className=u>=0?"up":"dn";$("pr").textContent=inr(real);$("pw").textContent=trades?Math.round(wins/trades*100)+"%":"0%"}
+function drawT(){const c=$("pc"),x=c.getContext("2d"),w=c.width,h=c.height;x.clearRect(0,0,w,h);const mn=Math.min(...hist),mx=Math.max(...hist,mn+1);x.strokeStyle=getComputedStyle(document.body).color;x.lineWidth=2;x.beginPath();hist.forEach((p,i)=>{const X=i/Math.max(1,hist.length-1)*w,Y=h-8-(p-mn)/(mx-mn)*(h-16);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke()}
 $("tgo").onclick=()=>{if(tm){clearInterval(tm);tm=null;toast("Paused")}else tm=setInterval(tick,700)};$("by").onclick=()=>go(1);$("sy").onclick=()=>go(-1);$("sq").onclick=()=>clos("Squared off");
 $("trs").onclick=()=>{px=1000;hist=[1000];pos=0;real=0;wins=0;trades=0;drawT();updT()};drawT();updT();
 // ---- F&O ----
@@ -201,7 +228,7 @@ function fo(){const K=v("fk"),P=v("fp"),L=(v("fl")||1)*(v("fz")||75),d=v("fd"),s
  const pf=s=>st==="c"?Math.max(s-K,0)-P:st==="p"?Math.max(K-s,0)-P:st==="b"?Math.max(s-K,0)-Math.max(s-K-200,0)-(P-P*.55):Math.max(s-K,0)+Math.max(K-s,0)-2*P;
  const lo=K*.92,hi=K*1.08,pts=[];for(let s=lo;s<=hi;s+=(hi-lo)/160)pts.push([s,pf(s)*L]);const ys=pts.map(p=>p[1]),mn=Math.min(...ys),mx=Math.max(...ys);
  const risk=(st==="s"?2*P:st==="b"?P*.45:P)*L,be=[];for(let i=1;i<pts.length;i++)if(pts[i-1][1]*pts[i][1]<0)be.push(Math.round(pts[i][0]));
- $("fr").textContent=inr(risk);$("fm").textContent=inr(-risk);$("fx").textContent=(st==="c"||st==="s")&&mx===ys[ys.length-1]?"Unlimited":inr(mx);$("fb").textContent=be.length?be.join(" / "):"n/a";
+ $("fc").setAttribute("aria-label","Payoff chart at expiry. Capital at risk "+inr(risk)+", breakeven "+(be.length?be.join(" and "):"none")+".");$("fr").textContent=inr(risk);$("fm").textContent=inr(-risk);$("fx").textContent=(st==="c"||st==="s")&&mx===ys[ys.length-1]?"Unlimited":inr(mx);$("fb").textContent=be.length?be.join(" / "):"n/a";
  const left=P*Math.sqrt(Math.max(0,30-d)/30)*(st==="s"?2:1);$("ft").textContent=`If spot stays near the strike, the time value left after ${d} days is about ${inr(left*(L))} of the ${inr((st==="s"?2:1)*P*L)} paid. Theta melts the premium even when NIFTY doesn’t move.`;
  const c=$("fc"),x=c.getContext("2d"),w=c.width,h=c.height;x.clearRect(0,0,w,h);const a=Math.min(mn,0),b=Math.max(mx,1),Y=y=>h-10-(y-a)/(b-a)*(h-20);
  x.strokeStyle="#888";x.lineWidth=1;x.beginPath();x.moveTo(0,Y(0));x.lineTo(w,Y(0));x.stroke();x.strokeStyle=getComputedStyle(document.body).color;x.lineWidth=2;x.beginPath();pts.forEach((p,i)=>{const X=i/(pts.length-1)*w;i?x.lineTo(X,Y(p[1])):x.moveTo(X,Y(p[1]))});x.stroke()}
@@ -218,7 +245,7 @@ function drawC(){const t=$("ct");t.innerHTML="";const tb=document.createElement(
 $("cq").onclick=()=>{if(cs.q>=8)return toast("Simulation finished. Press Reset to try again.");cs.q++;cs.px=cs.px.map((p,i)=>{let r=(Math.random()-.4)*.08;if(cs.q===4)r-=.22+(i===3?.12:0);if(cs.q>4)r+=.04;return Math.max(20,p*(1+r))});cs.own.forEach((o,i)=>{const d=o*cs.px[i]*CS[i][2];cs.cash+=d;cs.div+=d});drawC()};$("crs").onclick=crs;crs();
 // ---- Tabs & settings ----
 const TABS=[["eras","🚀 Eras"],["inc","💼 Income"],["voice","🎤 Voice"],["studio","🎬 Studio"],["mind","🧠 Mindset"],["ment","🌿 Mentor"],["well","👑 Wealth"],["trade","📊 Trade"],["fo","⚡ F&O"],["crash","💼 Crash"],["set","⚙️"]];
-function tab(id){TABS.forEach(([k])=>$("t_"+k).hidden=k!==id);[...$("tabs").children].forEach((b,i)=>b.classList.toggle("on",TABS[i][0]===id))}
+function tab(id){TABS.forEach(([k])=>{const s=$("t_"+k);s.hidden=k!==id;s.setAttribute("role","tabpanel");s.setAttribute("aria-labelledby","tab_"+k)});$("tabs").setAttribute("role","tablist");$("tabs").setAttribute("aria-label","Sections");[...$("tabs").children].forEach((b,i)=>{const on=TABS[i][0]===id;b.classList.toggle("on",on);b.setAttribute("role","tab");b.id="tab_"+TABS[i][0];b.setAttribute("aria-selected",on?"true":"false");b.setAttribute("aria-controls","t_"+TABS[i][0]);b.tabIndex=on?0:-1});if(typeof tabHook==="function")tabHook(id)}
 TABS.splice(10,0,["cat","🎓 Courses"]);
 TABS.forEach(([k,n])=>{const b=document.createElement("button");b.className="ghost";b.textContent=n;b.onclick=()=>tab(k);$("tabs").appendChild(b)});
 $("mb").onclick=()=>{S.mute=!S.mute;if(S.mute&&TT)speechSynthesis.cancel();save();hdr()};
@@ -326,6 +353,24 @@ ccheck();
 function plan(){const b=$("plan");b.innerHTML="";const e=[1,2,3,4].find(n=>!S.boss[n])||4,todo=MS[e-1].filter((m,j)=>!S.m[e+"-"+j]).slice(0,2),ci=CAT.findIndex((c,i)=>!S.cat[i]);
  ["Voice: practise one phrase in Speak & Score",...todo.map(t=>"Mission: "+t),ci>=0?"Course: "+CAT[ci].t+". "+(MIS[ci]||""):"All courses explored 🎉","Wealth: update one number in the Wealth tab"].forEach(t=>{const p=document.createElement("p");p.style.margin="3px 0";p.textContent="• "+t;b.appendChild(p)})}
 hdr();renderEras();ph();mind();calcW();calcS();calcD();vinfo();tab("eras");
+
+const LIVESYS="You are a supportive mentor for AI skills, communication and personal finance in India. Educational only, not investment advice. Warn about F&O risk. Keep answers under 130 words.";
+function stopTP(){if(tpT){clearInterval(tpT);tpT=null;$("tpg").textContent="▶ Scroll"}}
+function stopTrade(){if(tm){clearInterval(tm);tm=null;toast("Paused")}}
+function tabHook(id){if(id!=="voice")stopTP();if(id!=="trade")stopTrade()}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){stopTP();stopTrade()}});
+$("tabs").addEventListener("keydown",e=>{const bs=[...$("tabs").children],i=bs.indexOf(document.activeElement);if(i<0)return;let j=-1;if(e.key==="ArrowRight")j=(i+1)%bs.length;else if(e.key==="ArrowLeft")j=(i-1+bs.length)%bs.length;else if(e.key==="Home")j=0;else if(e.key==="End")j=bs.length-1;if(j<0)return;e.preventDefault();bs[j].focus();bs[j].click()});
+function exportJSON(){const {key,proxy,...o}=S;o.v=2;return JSON.stringify(o)}
+function importJSON(txt){try{const o=JSON.parse(txt);if(!o||typeof o!=="object"||Array.isArray(o))throw 0;if(o.v&&o.v>2)toast("This backup is from a newer version; some data may be ignored");delete o.key;delete o.proxy;S=migrate({...S,...o});save();toast("Imported. Reloading…");setTimeout(()=>location.reload(),700)}catch(e){toast("That backup isn’t valid")}}
+function dlJSON(name){try{const b=new Blob([exportJSON()],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name+"-progress.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}catch(e){toast("Download isn’t available here. Use Export and copy the text.")}}
+function fileImport(f){const fr=new FileReader();fr.onload=()=>importJSON(String(fr.result));if(f.files[0])fr.readAsText(f.files[0])}
+function backupUI(host,name){const h=document.createElement("h4");h.textContent="Backup & restore";h.style.margin="14px 0 4px";const ta=document.createElement("textarea");ta.setAttribute("aria-label","Backup data");ta.style.cssText="width:100%;min-height:80px";
+ const r=document.createElement("div");r.className="row";r.style.marginTop="6px";
+ const mk=(t,f)=>{const b=document.createElement("button");b.className="ghost";b.textContent=t;b.onclick=f;r.appendChild(b)};
+ mk("Export",()=>{ta.value=exportJSON();try{navigator.clipboard.writeText(ta.value)}catch(e){}toast("Backup text ready")});mk("Download file",()=>dlJSON(name));mk("Import text",()=>importJSON(ta.value));
+ const f=document.createElement("input");f.type="file";f.accept=".json,application/json";f.setAttribute("aria-label","Choose backup file");f.onchange=()=>fileImport(f);
+ const p=document.createElement("p");p.style.cssText="font-size:13px;color:var(--mut)";p.textContent="Backups never include API keys. Progress is versioned, so older backups still load after updates. Download works on your own site; here, use Export and copy the text.";host.append(h,ta,r,f,p)}
+backupUI(document.querySelector("#t_set .card"),"shahebaz");
 </script>
 </body>
 </html>
